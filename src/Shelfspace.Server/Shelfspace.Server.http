@@ -1,0 +1,79 @@
+@Server_HostAddress = http://localhost:5406
+
+### Search books (sign in through /api/v1/auth/login first and pass the token)
+GET {{Server_HostAddress}}/api/v1/books?author=austen
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### Get a book by the id from a search result (Google volume id, or Open Library edition key such as OL7353617M)
+GET {{Server_HostAddress}}/api/v1/books/zyTCAlFPjgYC
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### Search films and shows (type=Movie or type=Series narrows the results)
+GET {{Server_HostAddress}}/api/v1/videos?title=star%20wars&type=Movie
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### Get a film or show by IMDb id
+GET {{Server_HostAddress}}/api/v1/videos/tt0076759
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### Create or update your profile (the username is set on creation and can never change; later saves may leave it out)
+PUT {{Server_HostAddress}}/api/v1/profile
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+	"username": "alice",
+	"displayName": "Alice",
+	"bio": "Reads on the train, watches on Sundays.",
+	"links": [
+		{ "platform": "Twitch", "handle": "alice_live" },
+		{ "platform": "Mastodon", "handle": "alice@mastodon.social" }
+	]
+}
+
+### Find profiles by username or display name (no sign-in needed)
+GET {{Server_HostAddress}}/api/v1/profiles?query=ali&pageSize=20
+Accept: application/json
+
+### Look up a public profile (no sign-in needed)
+GET {{Server_HostAddress}}/api/v1/profiles/alice
+Accept: application/json
+
+### A public profile's books (also /videos)
+GET {{Server_HostAddress}}/api/v1/profiles/alice/books?status=Finished
+Accept: application/json
+
+### Add a book to your shelf by the id from a search result
+POST {{Server_HostAddress}}/api/v1/shelf/books
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+	"bookId": "zyTCAlFPjgYC",
+	"status": "InProgress",
+	"format": "Physical",
+	"rating": 8
+}
+
+### Add a film or show to your shelf by IMDb id
+POST {{Server_HostAddress}}/api/v1/shelf/videos
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+	"videoId": "tt0076759",
+	"status": "Finished",
+	"format": "Digital"
+}
+
+### Your books, newest first (answers { items, page, pageSize, totalCount })
+GET {{Server_HostAddress}}/api/v1/shelf/books?page=1&pageSize=50
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### Sign out (clears the cookie from /api/v1/auth/login?useCookies=true)
+POST {{Server_HostAddress}}/api/v1/auth/logout

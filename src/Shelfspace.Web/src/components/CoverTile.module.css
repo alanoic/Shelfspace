@@ -1,0 +1,45 @@
+/* The one piece of hand-written CSS: covers lift a little when you point at them. */
+.tile {
+	display: block;
+	align-self: start;
+	width: 100%;
+	text-align: start;
+}
+
+.cover {
+	position: relative;
+	aspect-ratio: 2 / 3;
+	width: 100%;
+	overflow: hidden;
+	border-radius: var(--mantine-radius-sm);
+	box-shadow: var(--mantine-shadow-sm);
+	transition:
+		transform 150ms ease,
+		box-shadow 150ms ease;
+}
+
+.tile:hover .cover,
+.tile:focus-visible .cover {
+	transform: translateY(-4px);
+	box-shadow: var(--mantine-shadow-lg);
+}
+
+.tile:focus-visible {
+	outline: none;
+}
+
+.tile:focus-visible .cover {
+	outline: 2px solid var(--mantine-primary-color-filled);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cover {
+		transition: none;
+	}
+
+	.tile:hover .cover,
+	.tile:focus-visible .cover {
+		transform: none;
+	}
+}

@@ -1,0 +1,22 @@
+<Solution>
+	<Folder Name="/Solution Items/">
+		<File Path=".editorconfig" />
+		<File Path="AGENTS.md" />
+		<File Path="CLAUDE.md" />
+		<File Path="Directory.Build.props" />
+		<File Path="Directory.Packages.props" />
+		<File Path="global.json" />
+		<File Path="README.md" />
+	</Folder>
+	<Folder Name="/src/">
+		<Project Path="src/Shelfspace.AppHost/Shelfspace.AppHost.csproj" />
+		<Project Path="src/Shelfspace.Server/Shelfspace.Server.csproj" />
+		<Project Path="src/Shelfspace.Web/Shelfspace.Web.esproj">
+			<Build />
+			<Deploy />
+		</Project>
+	</Folder>
+	<Folder Name="/tests/">
+		<Project Path="tests/Shelfspace.Server.Tests/Shelfspace.Server.Tests.csproj" />
+	</Folder>
+</Solution>

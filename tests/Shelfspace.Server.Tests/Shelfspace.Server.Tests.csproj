@@ -1,0 +1,16 @@
+<Project Sdk="MSTest.Sdk/4.5.2">
+
+	<PropertyGroup>
+		<TestingExtensionsProfile>AllMicrosoft</TestingExtensionsProfile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Database tests run against a real PostgreSQL in Docker. -->
+		<PackageReference Include="Testcontainers.PostgreSql" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Shelfspace.Server\Shelfspace.Server.csproj" />
+	</ItemGroup>
+
+</Project>

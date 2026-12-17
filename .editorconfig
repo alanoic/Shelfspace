@@ -1,0 +1,46 @@
+root = true
+
+# Tabs for indentation and LF line endings everywhere, unless a section below says otherwise.
+# Line endings in git are enforced by .gitattributes; keep the two in step.
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = tab
+indent_size = 4
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,jsonc,xml,csproj,esproj,props,targets,slnx,ts,tsx,js,jsx,mjs,cjs,css,html,svg}]
+indent_size = 2
+tab_width = 2
+
+# YAML does not allow tabs for indentation.
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# npm writes this file itself, with spaces.
+[package-lock.json]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Windows scripts need CRLF.
+[*.{cmd,bat,ps1}]
+end_of_line = crlf
+
+# EF Core generates migrations with spaces; leave them as generated.
+[**/Migrations/*.cs]
+indent_style = space
+generated_code = true
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_using_directive_placement = outside_namespace:suggestion
+dotnet_sort_system_directives_first = true
+csharp_new_line_before_open_brace = all
