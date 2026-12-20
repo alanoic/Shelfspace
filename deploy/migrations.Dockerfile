@@ -1,7 +1,7 @@
 # The migrations image: an EF Core migration bundle that updates the database once and exits.
 # Same image as the one `aspire publish` generates (PublishAsMigrationBundle). Build from the repository root:
 #   docker build -f deploy/migrations.Dockerfile .
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 # Keep in step with the EF Core version in Directory.Packages.props.
 ARG DOTNET_EF_VERSION=10.0.16
 RUN dotnet tool install --global dotnet-ef --version ${DOTNET_EF_VERSION}
