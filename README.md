@@ -9,6 +9,8 @@
 </p>
 
 <p align="center">
+	<a href="https://github.com/alanoic/Shelfspace/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alanoic/Shelfspace/actions/workflows/ci.yml/badge.svg"></a>
+	<a href="https://github.com/alanoic/Shelfspace/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/alanoic/Shelfspace?sort=semver"></a>
 	<a href="LICENSE.txt"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg"></a>
 	<img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
 	<img alt="Aspire 17" src="https://img.shields.io/badge/Aspire-17-512BD4?logo=dotnet&logoColor=white">
@@ -25,6 +27,7 @@
 	<a href="#getting-started">Getting started</a> ·
 	<a href="#self-hosted-deployment">Deployment</a> ·
 	<a href="#development">Development</a> ·
+	<a href="#releasing">Releasing</a> ·
 	<a href="#contributing">Contributing</a>
 </p>
 
@@ -78,6 +81,18 @@ The book and video lookups use outside services. Aspire asks for the keys as par
 
 ## Self-hosted deployment
 
+### From a release
+
+Every [release](https://github.com/alanoic/Shelfspace/releases/latest) publishes the images to GitHub Container Registry (`ghcr.io/alanoic/shelfspace-server`, `-migrations` and `-web`) and attaches a `docker-compose.yaml` and `.env.example`:
+
+1. Download both files into one folder and rename `.env.example` to `.env`.
+2. Fill in `.env`: at least `POSTGRES_PASSWORD`, plus the API keys for book and film search.
+3. Run `docker compose up -d`. The site is on port `8080` and the API on `8081`.
+
+To upgrade, change `SHELFSPACE_VERSION` in `.env` and run `docker compose up -d` again. The database migrations run on start.
+
+### From source
+
 The AppHost declares a Docker Compose environment, used only by publish and deploy. `aspire run` is unaffected.
 
 ```sh
@@ -111,7 +126,8 @@ src/
 tests/
 	Shelfspace.Server.Tests/  MSTest tests
 docs/                       Decisions and design notes
-.github/                    Issue and pull request templates (CI not set up yet)
+deploy/                     Release compose file, .env.example and Dockerfiles
+.github/                    CI and release workflows, Dependabot, issue and pull request templates
 Directory.Build.props       Shared .NET settings
 Directory.Packages.props    Central NuGet package versions
 ```
@@ -133,6 +149,30 @@ Versions live in `Directory.Packages.props`. Add a `<PackageVersion>` there and 
 ### Conventions
 
 Code style, API rules and the folder layout are written down in [AGENTS.md](AGENTS.md). Formatting is tabs and LF (see `.editorconfig`); check it with `dotnet format whitespace Shelfspace.slnx --verify-no-changes`.
+
+### Continuous integration
+
+Every pull request and every push to `main` runs the [CI workflow](.github/workflows/ci.yml):
+
+- **Lint**: `dotnet format whitespace` and ESLint.
+- **Build and test**: builds the solution and runs the MSTest suite, with PostgreSQL in Docker.
+- **Web build**: `npm run build`, which type-checks the frontend.
+- **Vulnerability check**: known-vulnerable NuGet and npm packages.
+- **Release dry run**: builds the three release images and starts them with `deploy/docker-compose.yaml`, without publishing anything.
+
+Dependabot keeps NuGet, npm, Docker and GitHub Actions dependencies up to date every week.
+
+## Releasing
+
+Releases are cut by pushing a [semantic version](https://semver.org) tag:
+
+```sh
+git checkout main && git pull
+git tag -a v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+The [Release workflow](.github/workflows/release.yml) then runs the tests, pushes the images to GitHub Container Registry tagged with the version (`0.1.0`, `0.1` and `latest`), and publishes a GitHub Release with the compose files attached. The release notes are generated from the merged pull requests and grouped by label (see [`.github/release.yml`](.github/release.yml)), so the [Releases page](https://github.com/alanoic/Shelfspace/releases) is the changelog. Tags with a suffix such as `v0.2.0-rc.1` are marked as pre-releases and don't move `latest`.
 
 ## Contributing
 

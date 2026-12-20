@@ -128,6 +128,13 @@ aspire deploy                                # build images and docker compose u
 
 The Vite dev server proxies `/api` to the server; in Compose, YARP in the `web` container does the same.
 
+## Pull requests and releases
+
+- Changes reach `main` through pull requests from `fix/...` or `feature/...` branches, squash-merged. Give each one a label from the table in CONTRIBUTING.md, because the release notes are generated from them (`.github/release.yml`).
+- CI (`.github/workflows/ci.yml`) runs lint, build and tests, the web build, a vulnerability check and a release dry run that builds the three images and starts `deploy/docker-compose.yaml`.
+- A release is a pushed `vX.Y.Z` tag; `.github/workflows/release.yml` pushes `ghcr.io/alanoic/shelfspace-{server,migrations,web}` and creates the GitHub Release. There is no CHANGELOG file.
+- `deploy/` (compose file, `.env.example`, Dockerfiles) mirrors the Compose settings in `AppHost.cs`; change both together.
+
 ## Known inconsistencies (not fixed; ask before changing)
 
 - `Extensions.cs` mixes the Aspire service defaults (adapted from the template) with feature registration (`AddBooks`), all in namespace `Microsoft.Extensions.Hosting`.

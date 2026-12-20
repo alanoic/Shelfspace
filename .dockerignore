@@ -1,0 +1,13 @@
+# Keeps the Docker build context small for deploy/*.Dockerfile, which build from the repository root.
+.git/
+.vs/
+.idea/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+artifacts/
+TestResults/
+src/Shelfspace.Server/data/
+**/.env
+**/*.user

@@ -14,7 +14,7 @@ Follow [Getting started](README.md#getting-started) in the README. You need the 
 
 ## Making a change
 
-1. Fork the repository and create a branch from `main`.
+1. Fork the repository and create a branch from `main`, named for what it does, for example `fix/avatar-upload` or `feature/games`.
 2. Make your change. Follow the existing code: the conventions are written down in [AGENTS.md](AGENTS.md), and the Books feature is the reference for new API features.
 3. Add or update tests in `tests/Shelfspace.Server.Tests` for server changes.
 4. Check that everything passes:
@@ -27,7 +27,22 @@ Follow [Getting started](README.md#getting-started) in the README. You need the 
 	```
 
 5. If you changed the API, regenerate the web client types with `npm run api:types` and commit `src/api/schema.d.ts`.
-6. Open a pull request and fill in the template.
+6. Open a pull request and fill in the template. CI must pass before it is merged, and pull requests are squash-merged, so the pull request title becomes the commit message on `main`.
+
+## Labels and release notes
+
+Release notes are generated from merged pull requests, so give each pull request a clear title and one of these labels:
+
+| Label | Section in the release notes |
+| --- | --- |
+| `breaking` | 💥 Breaking changes |
+| `feature` / `enhancement` | ✨ Features |
+| `bug` / `fix` | 🐛 Bug fixes |
+| `documentation` | 📚 Documentation |
+| `dependencies` | 📦 Dependencies |
+| `skip-changelog` | Left out of the release notes |
+
+Anything else goes under 🔧 Maintenance.
 
 ## Ground rules
 

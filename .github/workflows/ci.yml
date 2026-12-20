@@ -1,0 +1,172 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Shelfspace.Web/package-lock.json
+
+      - name: dotnet format (whitespace)
+        run: dotnet format whitespace Shelfspace.slnx --verify-no-changes
+
+      - name: npm run lint
+        working-directory: src/Shelfspace.Web
+        run: |
+          npm ci
+          npm run lint
+
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build Shelfspace.slnx --configuration Release
+
+      # The database tests start PostgreSQL with Testcontainers, using the runner's Docker.
+      - name: Test
+        run: dotnet test --solution Shelfspace.slnx --configuration Release --no-build
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Shelfspace.Web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Shelfspace.Web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  vulncheck:
+    name: Vulnerability check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: NuGet packages
+        run: |
+          # Project by project: `dotnet list package` fails on the solution's esproj.
+          for project in src/*/*.csproj tests/*/*.csproj; do
+            dotnet list "$project" package --vulnerable --include-transitive
+          done | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages found (see the list above)."
+            exit 1
+          fi
+
+      - name: npm packages
+        working-directory: src/Shelfspace.Web
+        run: npm audit --omit=dev --audit-level=high
+
+  release-check:
+    name: Release dry run
+    runs-on: ubuntu-latest
+    env:
+      SHELFSPACE_VERSION: ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: docker/setup-buildx-action@v4
+
+      # The same three images the Release workflow publishes, built locally instead of pushed.
+      - name: Build server image
+        run: |
+          dotnet publish src/Shelfspace.Server/Shelfspace.Server.csproj \
+            --configuration Release --os linux --arch x64 \
+            -t:PublishContainer \
+            -p:ContainerRepository=alanoic/shelfspace-server \
+            -p:ContainerImageTag=ci
+          docker tag alanoic/shelfspace-server:ci ghcr.io/alanoic/shelfspace-server:ci
+
+      - name: Build migrations image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/migrations.Dockerfile
+          tags: ghcr.io/alanoic/shelfspace-migrations:ci
+          load: true
+
+      - name: Build web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/web.Dockerfile
+          tags: ghcr.io/alanoic/shelfspace-web:ci
+          load: true
+
+      - name: Start the release compose file
+        working-directory: deploy
+        run: |
+          cp .env.example .env
+          # The fake catalogues need no API keys.
+          sed -i -e "s/^SHELFSPACE_VERSION=.*/SHELFSPACE_VERSION=ci/" \
+            -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-only-password/" \
+            -e "s/^BOOKS_SOURCE=.*/BOOKS_SOURCE=Fake/" \
+            -e "s/^VIDEOS_SOURCE=.*/VIDEOS_SOURCE=Fake/" .env
+          docker compose up -d
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8081/health && curl -fsS -o /dev/null http://localhost:8080/; then
+              echo "Server and web are up."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The stack did not come up within 150 seconds."
+          exit 1
+
+      - name: Show logs
+        if: failure()
+        working-directory: deploy
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        working-directory: deploy
+        run: docker compose down -v

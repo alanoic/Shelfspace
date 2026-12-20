@@ -8,6 +8,7 @@
 
 ## Checklist
 
+- [ ] The pull request has a clear title and a label (`feature`, `bug`, `breaking`, `documentation`, `dependencies` or `skip-changelog`), because the release notes are built from them
 - [ ] `dotnet build` and `dotnet test` pass
 - [ ] `dotnet format whitespace Shelfspace.slnx --verify-no-changes` passes
 - [ ] `npm run build` and `npm run lint` pass (if the web app changed)
