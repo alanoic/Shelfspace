@@ -11,7 +11,7 @@ namespace Shelfspace.Server.Controllers;
 /// The signed-in user's account, beyond what the Identity endpoints under /api/v1/auth offer.
 /// </summary>
 [ApiController]
-[Route("api/v1/[controller]")]
+[Route("api/v1/account")]
 [Authorize]
 [Produces("application/json")]
 [Tags("Account")]

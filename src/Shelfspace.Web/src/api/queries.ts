@@ -36,7 +36,7 @@ export function useSession() {
 		queryKey: keys.me,
 		queryFn: async (): Promise<Session> => {
 			try {
-				const profile = await unwrap(api.GET('/api/v1/profile'));
+				const profile = await unwrap(api.GET('/api/v1/profiles/me'));
 				return { state: 'ready', profile };
 			} catch (error) {
 				if (error instanceof ApiError && error.status === 401) {
@@ -92,7 +92,7 @@ export function useLogout() {
 export function useDeleteAccount() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (password: string) => unwrap(api.DELETE('/api/v1/Account', { body: { password } })),
+		mutationFn: (password: string) => unwrap(api.DELETE('/api/v1/account', { body: { password } })),
 		onSuccess: () => {
 			queryClient.setQueryData<Session>(keys.me, { state: 'signedOut' });
 			queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
@@ -106,7 +106,7 @@ export function useProfile(username: string) {
 		queryKey: keys.profile(username),
 		queryFn: async () => {
 			try {
-				return await unwrap(api.GET('/api/v1/Profiles/{username}', { params: { path: { username } } }));
+				return await unwrap(api.GET('/api/v1/profiles/{username}', { params: { path: { username } } }));
 			} catch (error) {
 				if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
 					return null;
@@ -120,14 +120,14 @@ export function useProfile(username: string) {
 /** Whether a username is free: true, false, or undefined while unknown. */
 
 export async function isUsernameFree(username: string): Promise<boolean | undefined> {
-	const { response } = await api.GET('/api/v1/Profiles/{username}', { params: { path: { username } } });
+	const { response } = await api.GET('/api/v1/profiles/{username}', { params: { path: { username } } });
 	return response.status === 404 ? true : response.status === 200 ? false : undefined;
 }
 
 export function useSaveProfile() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (request: SaveProfileRequest) => unwrap(api.PUT('/api/v1/profile', { body: request })),
+		mutationFn: (request: SaveProfileRequest) => unwrap(api.PUT('/api/v1/profiles/me', { body: request })),
 		onSuccess: (profile) => {
 			queryClient.setQueryData<Session>(keys.me, { state: 'ready', profile });
 			queryClient.setQueryData(keys.profile(profile.username), profile);
@@ -142,7 +142,7 @@ export function useSetAvatar() {
 	return useMutation({
 		mutationFn: (file: File) =>
 			unwrap(
-				api.PUT('/api/v1/profile/avatar', {
+				api.PUT('/api/v1/profiles/me/avatar', {
 					body: { file } as never,
 					bodySerializer: () => {
 						const form = new FormData();
@@ -161,7 +161,7 @@ export function useSetAvatar() {
 export function useRemoveAvatar() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: () => unwrap(api.DELETE('/api/v1/profile/avatar')),
+		mutationFn: () => unwrap(api.DELETE('/api/v1/profiles/me/avatar')),
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: keys.me });
 			void queryClient.invalidateQueries({ queryKey: ['profile'] });
@@ -174,7 +174,7 @@ export function usePeopleSearch(query: string, pageSize = 20) {
 	const trimmed = query.trim();
 	return useQuery({
 		queryKey: [...keys.people(trimmed), pageSize],
-		queryFn: () => unwrap(api.GET('/api/v1/Profiles', { params: { query: { Query: trimmed, PageSize: pageSize } } })),
+		queryFn: () => unwrap(api.GET('/api/v1/profiles', { params: { query: { Query: trimmed, PageSize: pageSize } } })),
 		enabled: trimmed.length > 0,
 		placeholderData: keepPreviousData,
 	});
@@ -185,9 +185,9 @@ const shelfPageSize = 48;
 async function fetchShelfPage(username: string, kind: MediaKind, status: ProgressStatus | null, page: number) {
 	const query = { Page: page, PageSize: shelfPageSize, ...(status ? { Status: status } : {}) };
 	if (kind === 'books') {
-		return unwrap(api.GET('/api/v1/Profiles/{username}/books', { params: { path: { username }, query } }));
+		return unwrap(api.GET('/api/v1/profiles/{username}/books', { params: { path: { username }, query } }));
 	}
-	return unwrap(api.GET('/api/v1/Profiles/{username}/videos', { params: { path: { username }, query } }));
+	return unwrap(api.GET('/api/v1/profiles/{username}/videos', { params: { path: { username }, query } }));
 }
 
 /**
@@ -211,8 +211,8 @@ export function useShelfCount(username: string, kind: MediaKind) {
 			const query = { Page: 1, PageSize: 1 };
 			const page =
 				kind === 'books'
-					? await unwrap(api.GET('/api/v1/Profiles/{username}/books', { params: { path: { username }, query } }))
-					: await unwrap(api.GET('/api/v1/Profiles/{username}/videos', { params: { path: { username }, query } }));
+					? await unwrap(api.GET('/api/v1/profiles/{username}/books', { params: { path: { username }, query } }))
+					: await unwrap(api.GET('/api/v1/profiles/{username}/videos', { params: { path: { username }, query } }));
 			return page.totalCount;
 		},
 	});
@@ -224,8 +224,8 @@ export function useOwnShelfItem(kind: MediaKind, id: string | undefined, enabled
 		queryKey: ['ownItem', kind, id],
 		queryFn: async (): Promise<ShelfItem> =>
 			kind === 'books'
-				? await unwrap(api.GET('/api/v1/shelf/books/{id}', { params: { path: { id: id! } } }))
-				: await unwrap(api.GET('/api/v1/shelf/videos/{id}', { params: { path: { id: id! } } })),
+				? await unwrap(api.GET('/api/v1/profiles/me/books/{id}', { params: { path: { id: id! } } }))
+				: await unwrap(api.GET('/api/v1/profiles/me/videos/{id}', { params: { path: { id: id! } } })),
 		enabled: enabled && id !== undefined,
 	});
 }
@@ -235,8 +235,8 @@ export function useUpdateShelfItem(kind: MediaKind) {
 	return useMutation({
 		mutationFn: async ({ id, request }: { id: string; request: UpdateShelfItemRequest }): Promise<ShelfItem> =>
 			kind === 'books'
-				? await unwrap(api.PUT('/api/v1/shelf/books/{id}', { params: { path: { id } }, body: request }))
-				: await unwrap(api.PUT('/api/v1/shelf/videos/{id}', { params: { path: { id } }, body: request })),
+				? await unwrap(api.PUT('/api/v1/profiles/me/books/{id}', { params: { path: { id } }, body: request }))
+				: await unwrap(api.PUT('/api/v1/profiles/me/videos/{id}', { params: { path: { id } }, body: request })),
 		onSuccess: (item) => {
 			queryClient.setQueryData(['ownItem', kind, item.id], item);
 			void queryClient.invalidateQueries({ queryKey: keys.shelfAll });
@@ -249,9 +249,9 @@ export function useRemoveShelfItem(kind: MediaKind) {
 	return useMutation({
 		mutationFn: async (id: string) => {
 			if (kind === 'books') {
-				await unwrap(api.DELETE('/api/v1/shelf/books/{id}', { params: { path: { id } } }));
+				await unwrap(api.DELETE('/api/v1/profiles/me/books/{id}', { params: { path: { id } } }));
 			} else {
-				await unwrap(api.DELETE('/api/v1/shelf/videos/{id}', { params: { path: { id } } }));
+				await unwrap(api.DELETE('/api/v1/profiles/me/videos/{id}', { params: { path: { id } } }));
 			}
 		},
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.shelfAll }),
@@ -269,9 +269,9 @@ export function useAddShelfItem(kind: MediaKind) {
 	return useMutation({
 		mutationFn: async ({ catalogueId, entry }: { catalogueId: string; entry: AddEntry }): Promise<ShelfItem> => {
 			if (kind === 'books') {
-				return unwrap(api.POST('/api/v1/shelf/books', { body: { bookId: catalogueId, ...entry } })) as Promise<ShelfBook>;
+				return unwrap(api.POST('/api/v1/profiles/me/books', { body: { bookId: catalogueId, ...entry } })) as Promise<ShelfBook>;
 			}
-			return unwrap(api.POST('/api/v1/shelf/videos', { body: { videoId: catalogueId, ...entry } })) as Promise<ShelfVideo>;
+			return unwrap(api.POST('/api/v1/profiles/me/videos', { body: { videoId: catalogueId, ...entry } })) as Promise<ShelfVideo>;
 		},
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.shelfAll }),
 	});
@@ -283,7 +283,7 @@ export function useBookSearch(field: BookSearchField, text: string) {
 	const trimmed = text.trim();
 	return useQuery({
 		queryKey: ['bookSearch', field, trimmed],
-		queryFn: () => unwrap(api.GET('/api/v1/Books', { params: { query: { [field]: trimmed } } })),
+		queryFn: () => unwrap(api.GET('/api/v1/books', { params: { query: { [field]: trimmed } } })),
 		enabled: trimmed.length > 1,
 	});
 }
@@ -294,7 +294,7 @@ export function useVideoSearch(title: string, type: VideoType | null, year: numb
 		queryKey: ['videoSearch', trimmed, type, year],
 		queryFn: ({ pageParam }) =>
 			unwrap(
-				api.GET('/api/v1/Videos', {
+				api.GET('/api/v1/videos', {
 					params: { query: { Title: trimmed, Page: pageParam, ...(type ? { Type: type } : {}), ...(year ? { Year: year } : {}) } },
 				}),
 			),

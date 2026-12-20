@@ -56,21 +56,23 @@ Then one line in `Program.cs` after `AddBooks`: `builder.Services.Add<Feature>(b
 
 ## 5. Controller: `Controllers/<Feature>Controller.cs`
 
+One controller per domain: a media type owns its catalogue search, the signed-in user's shelf and the public shelf (`BooksController`); everything about profiles is in `ProfilesController`. Extend the domain's controller rather than adding a second controller for it.
+
 ```csharp
 /// <summary>...</summary>
 [ApiController]
-[Route("api/v1/[controller]")]
+[Route("api/v1")]
 [Authorize]
 [Produces("application/json")]
 [Tags("<Feature>")]
 public sealed class <Feature>Controller(I<Feature>Service <feature>Service) : ControllerBase
 ```
 
+- Each action spells out its lowercase path: `[HttpGet("<features>")]`, `[HttpGet("<features>/{id}")]` for the catalogue, `profiles/me/<features>[/{id:guid}]` for the signed-in user's shelf, `profiles/{username}/<features>` (`[AllowAnonymous]`) for a public one. Action names are unique in the controller (`GetBook` for the catalogue, `GetShelfBook`, `GetProfileBooks`).
 - Each action: XML `<summary>`, `<remarks>` if needed, one `<response code>` per status, and matching `[ProducesResponseType]` (`ProducesResponseType<T>(StatusCodes.Status200OK)`, `ValidationProblemDetails` for 400, plain 401, `ProblemDetails` for 502).
 - Inputs with `[FromQuery]` / `[FromBody]` records; always take `CancellationToken cancellationToken`.
 - Catch only the feature's source exception and return `Problem(title: ..., detail: ex.Message, statusCode: StatusCodes.Status502BadGateway)`.
 - Keep `[Authorize]`. For per-user data, read the user id from `User` (`ClaimTypes.NameIdentifier`) or `UserManager<IdentityUser>` and filter by it.
-- Add a sample request to `Shelfspace.Server.http` with `Authorization: Bearer {{accessToken}}`.
 
 ## 6. Persistence (only if it stores data)
 

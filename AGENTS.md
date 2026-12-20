@@ -51,7 +51,8 @@ Directory.Packages.props  Central package versions
 
 ## API conventions
 
-- MVC controllers: `[ApiController]`, `[Route("api/v1/[controller]")]`, `[Authorize]`, `[Produces("application/json")]`, `[Tags("<Feature>")]`, `sealed`, derive from `ControllerBase`.
+- One controller per domain, not per audience: `ProfilesController` holds the signed-in user's own profile (`profiles/me`, `profiles/me/avatar`) and public profiles (`profiles`, `profiles/{username}`); each media type's controller (`BooksController`, `VideosController`, later games) holds its catalogue (`books`, `books/{id}`), the signed-in user's shelf (`profiles/me/books[/{id}]`) and public shelves (`profiles/{username}/books`). `AccountController` is identity (`account`). `me` can't be a username (usernames are 3+ characters), and the literal route wins over `{username}`.
+- MVC controllers: `[ApiController]`, lowercase routes: `[Route("api/v1/profiles")]` when every action sits under one path (Profiles, Account), otherwise `[Route("api/v1")]` with each action spelling out its path (`[HttpGet("profiles/me/books")]`), `[Authorize]`, `[Produces("application/json")]`, `[Tags("<Feature>")]`, `sealed`, derive from `ControllerBase`.
 - Each action lists `[ProducesResponseType]` for every status, including 400 (`ValidationProblemDetails`), 401, and 502 (`ProblemDetails`) where it applies.
 - Query parameters bind to a record with `[FromQuery]`. Don't give the action parameter the same name as one of the record's properties (`query` vs `Query`): model binding then expects `query.Query`. `ProfilesController.SearchProfiles` names it `search` for that reason.
 - Search returns slim summary DTOs; details come from `GET api/v1/<feature>/{id}`, which answers 404 via `NotFound()` (problem details) when nothing has that id. Validate route ids with an attribute on the parameter (`[RegularExpression]`). Videos is the example.
@@ -65,8 +66,8 @@ Directory.Packages.props  Central package versions
 - ASP.NET Core Identity API endpoints at `/api/v1/auth` (`MapIdentityApi<IdentityUser>`), stored in Postgres via `ApplicationDbContext`.
 - Clients sign in with `POST /api/v1/auth/login` and send `Authorization: Bearer <accessToken>` (cookies also work).
 - Every feature controller gets `[Authorize]` at class level. Use `[AllowAnonymous]` only on purpose. `BearerSecuritySchemeTransformer` marks authorized operations in OpenAPI automatically.
-- User-owned data references `IdentityUser` by its Id (FK with cascade delete) and is filtered by the signed-in user's id from `User.FindFirstValue(ClaimTypes.NameIdentifier)`. Profiles and shelves are the example (`ProfileController`, `ShelfBooksController`).
-- Public profile pages (`ProfilesController`) are `[AllowAnonymous]` on purpose; they never return private notes.
+- User-owned data references `IdentityUser` by its Id (FK with cascade delete) and is filtered by the signed-in user's id from `User.FindFirstValue(ClaimTypes.NameIdentifier)`. Profiles and shelves are the example (`ProfilesController` `me` actions, the shelf actions in `BooksController`).
+- Public profile pages (`profiles/{username}...` actions) are `[AllowAnonymous]` on purpose; they never return private notes.
 
 ## Configuration and secrets
 

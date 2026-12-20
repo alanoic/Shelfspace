@@ -462,7 +462,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/Account": {
+	"/api/v1/account": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -534,7 +534,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/Books": {
+	"/api/v1/books": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -607,7 +607,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/Books/{id}": {
+	"/api/v1/books/{id}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -682,532 +682,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/profile": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Gets the signed-in user's profile. */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The profile. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProfileDto"];
-					};
-				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description The user has not created a profile yet; create it with PUT. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		/**
-		 * Creates the signed-in user's profile, or replaces its fields.
-		 * @description Every field is replaced, links included. The username is required when the profile is created and can never
-		 *     change: later saves leave it out or send the current one. The profile image is set separately with
-		 *     PUT /api/v1/profile/avatar.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["SaveProfileRequest"];
-					"text/json": components["schemas"]["SaveProfileRequest"];
-					"application/*+json": components["schemas"]["SaveProfileRequest"];
-				};
-			};
-			responses: {
-				/** @description The saved profile. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProfileDto"];
-					};
-				};
-				/** @description A field is missing or invalid, or a new profile has no username. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description Another profile has that username, or the request tries to change the username. */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/profile/avatar": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/**
-		 * Replaces the signed-in user's profile image.
-		 * @description Send the image as the multipart form field "file": a PNG, JPEG or WebP image of at most 2 MB (Images:MaxBytes).
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: {
-				content: {
-					"multipart/form-data": {
-						file?: components["schemas"]["IFormFile"];
-					};
-				};
-			};
-			responses: {
-				/** @description The profile with its new image URL. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProfileDto"];
-					};
-				};
-				/** @description No file was sent, or it is too large or not a PNG, JPEG or WebP image. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description The user has not created a profile yet. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		post?: never;
-		/** Removes the signed-in user's profile image. */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The image was removed, or there was none. */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": unknown;
-					};
-				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description The user has not created a profile yet. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Profiles": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Finds profiles whose username or display name contains the query, ignoring case.
-		 * @description An exact username comes first, then usernames that start with the query, then the rest by username.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Text to find in the username or display name, ignoring case. */
-					Query?: string;
-					/** @description The page to return, starting at 1. */
-					Page?: number;
-					/** @description The most profiles on a page, from 1 to 50. */
-					PageSize?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description One page of matching profiles, with the total count; the page is empty when nothing matches. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProfilePage"];
-					};
-				};
-				/** @description The query is missing or too long, or a parameter is out of range. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Profiles/{username}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Gets a profile by username, ignoring case. */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description The profile's username. */
-					username: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The profile. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProfileDto"];
-					};
-				};
-				/** @description The username is malformed. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description No profile has that username. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Profiles/{username}/avatar": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Gets a profile's image.
-		 * @description Use the avatarUrl of the profile, which changes whenever the image does.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description The profile's username. */
-					username: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The PNG, JPEG or WebP image. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"image/png": components["schemas"]["FileStreamResult"];
-						"image/jpeg": components["schemas"]["FileStreamResult"];
-						"image/webp": components["schemas"]["FileStreamResult"];
-						"application/json": unknown;
-					};
-				};
-				/** @description The username is malformed. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description No profile has that username, or it has no image. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Profiles/{username}/books": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Lists the books on a profile, newest first. Private notes are left out. */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Only items with this status, when given. */
-					Status?: components["schemas"]["ProgressStatus"];
-					/** @description The page to return, starting at 1. */
-					Page?: number;
-					/** @description The most items on a page, from 1 to 100. */
-					PageSize?: number;
-				};
-				header?: never;
-				path: {
-					/** @description The profile's username. */
-					username: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description One page of the books, with the total count; the page is empty when there are none. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ShelfPageOfShelfBookDto"];
-					};
-				};
-				/** @description The username or a parameter is invalid. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description No profile has that username. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Profiles/{username}/videos": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Lists the films and shows on a profile, newest first. Private notes are left out. */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Only items with this status, when given. */
-					Status?: components["schemas"]["ProgressStatus"];
-					/** @description The page to return, starting at 1. */
-					Page?: number;
-					/** @description The most items on a page, from 1 to 100. */
-					PageSize?: number;
-				};
-				header?: never;
-				path: {
-					/** @description The profile's username. */
-					username: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description One page of the films and shows, with the total count; the page is empty when there are none. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ShelfPageOfShelfVideoDto"];
-					};
-				};
-				/** @description The username or a parameter is invalid. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description No profile has that username. */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/shelf/books": {
+	"/api/v1/profiles/me/books": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -1342,7 +817,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/shelf/books/{id}": {
+	"/api/v1/profiles/me/books/{id}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -1497,7 +972,619 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/shelf/videos": {
+	"/api/v1/profiles/{username}/books": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Lists the books on a profile, newest first. Private notes are left out. */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Only items with this status, when given. */
+					Status?: components["schemas"]["ProgressStatus"];
+					/** @description The page to return, starting at 1. */
+					Page?: number;
+					/** @description The most items on a page, from 1 to 100. */
+					PageSize?: number;
+				};
+				header?: never;
+				path: {
+					/** @description The profile's username. */
+					username: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description One page of the books, with the total count; the page is empty when there are none. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ShelfPageOfShelfBookDto"];
+					};
+				};
+				/** @description The username or a parameter is invalid. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description No profile has that username. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Finds profiles whose username or display name contains the query, ignoring case.
+		 * @description An exact username comes first, then usernames that start with the query, then the rest by username.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Text to find in the username or display name, ignoring case. */
+					Query?: string;
+					/** @description The page to return, starting at 1. */
+					Page?: number;
+					/** @description The most profiles on a page, from 1 to 50. */
+					PageSize?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description One page of matching profiles, with the total count; the page is empty when nothing matches. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProfilePage"];
+					};
+				};
+				/** @description The query is missing or too long, or a parameter is out of range. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles/me": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Gets the signed-in user's profile. */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The profile. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProfileDto"];
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description The user has not created a profile yet; create it with PUT. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		/**
+		 * Creates the signed-in user's profile, or replaces its fields.
+		 * @description Every field is replaced, links included. The username is required when the profile is created and can never
+		 *     change: later saves leave it out or send the current one. The profile image is set separately with
+		 *     PUT /api/v1/profiles/me/avatar.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["SaveProfileRequest"];
+					"text/json": components["schemas"]["SaveProfileRequest"];
+					"application/*+json": components["schemas"]["SaveProfileRequest"];
+				};
+			};
+			responses: {
+				/** @description The saved profile. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProfileDto"];
+					};
+				};
+				/** @description A field is missing or invalid, or a new profile has no username. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description Another profile has that username, or the request tries to change the username. */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles/me/avatar": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Replaces the signed-in user's profile image.
+		 * @description Send the image as the multipart form field "file": a PNG, JPEG or WebP image of at most 2 MB (Images:MaxBytes).
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: {
+				content: {
+					"multipart/form-data": {
+						file?: components["schemas"]["IFormFile"];
+					};
+				};
+			};
+			responses: {
+				/** @description The profile with its new image URL. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProfileDto"];
+					};
+				};
+				/** @description No file was sent, or it is too large or not a PNG, JPEG or WebP image. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description The user has not created a profile yet. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Removes the signed-in user's profile image. */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The image was removed, or there was none. */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": unknown;
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description The user has not created a profile yet. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles/{username}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Gets a profile by username, ignoring case. */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The profile's username. */
+					username: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The profile. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProfileDto"];
+					};
+				};
+				/** @description The username is malformed. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description No profile has that username. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles/{username}/avatar": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Gets a profile's image.
+		 * @description Use the avatarUrl of the profile, which changes whenever the image does.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The profile's username. */
+					username: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The PNG, JPEG or WebP image. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"image/png": components["schemas"]["FileStreamResult"];
+						"image/jpeg": components["schemas"]["FileStreamResult"];
+						"image/webp": components["schemas"]["FileStreamResult"];
+						"application/json": unknown;
+					};
+				};
+				/** @description The username is malformed. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description No profile has that username, or it has no image. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/videos": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Searches for films and shows by title.
+		 * @description Results hold the IMDb identifier, title, type, year and poster; get the details with GET /api/v1/videos/{imdbId}.
+		 *         Use type to return only films (Movie) or only shows (Series).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Title to search for. Required. */
+					Title?: string;
+					/** @description Only return films (Movie) or only shows (Series). Both when not given. */
+					Type?: components["schemas"]["VideoType"];
+					/** @description Only return videos from this year. */
+					Year?: number;
+					/** @description The page of results, starting at 1. A page holds up to 10 videos. */
+					Page?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The matching films and shows; empty when none matched. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["VideoSummaryDto"][];
+					};
+				};
+				/** @description No title was given, or a parameter is out of range. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description The video source could not be reached. */
+				502: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/videos/{imdbId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Gets the details of a film or show by its IMDb identifier. */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The IMDb identifier, such as tt0076759. */
+					imdbId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The film or show. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["VideoDto"];
+					};
+				};
+				/** @description The identifier is not an IMDb title identifier. */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ValidationProblemDetails"];
+					};
+				};
+				/** @description The caller is not signed in. */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description No film or show has that identifier. */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+				/** @description The video source could not be reached. */
+				502: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ProblemDetails"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api/v1/profiles/me/videos": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -1632,7 +1719,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/shelf/videos/{id}": {
+	"/api/v1/profiles/me/videos/{id}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -1787,112 +1874,43 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/api/v1/Videos": {
+	"/api/v1/profiles/{username}/videos": {
 		parameters: {
 			query?: never;
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
-		/**
-		 * Searches for films and shows by title.
-		 * @description Results hold the IMDb identifier, title, type, year and poster; get the details with GET /api/v1/videos/{imdbId}.
-		 *         Use type to return only films (Movie) or only shows (Series).
-		 */
+		/** Lists the films and shows on a profile, newest first. Private notes are left out. */
 		get: {
 			parameters: {
 				query?: {
-					/** @description Title to search for. Required. */
-					Title?: string;
-					/** @description Only return films (Movie) or only shows (Series). Both when not given. */
-					Type?: components["schemas"]["VideoType"];
-					/** @description Only return videos from this year. */
-					Year?: number;
-					/** @description The page of results, starting at 1. A page holds up to 10 videos. */
+					/** @description Only items with this status, when given. */
+					Status?: components["schemas"]["ProgressStatus"];
+					/** @description The page to return, starting at 1. */
 					Page?: number;
+					/** @description The most items on a page, from 1 to 100. */
+					PageSize?: number;
 				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The matching films and shows; empty when none matched. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["VideoSummaryDto"][];
-					};
-				};
-				/** @description No title was given, or a parameter is out of range. */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ValidationProblemDetails"];
-					};
-				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description The video source could not be reached. */
-				502: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api/v1/Videos/{imdbId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Gets the details of a film or show by its IMDb identifier. */
-		get: {
-			parameters: {
-				query?: never;
 				header?: never;
 				path: {
-					/** @description The IMDb identifier, such as tt0076759. */
-					imdbId: string;
+					/** @description The profile's username. */
+					username: string;
 				};
 				cookie?: never;
 			};
 			requestBody?: never;
 			responses: {
-				/** @description The film or show. */
+				/** @description One page of the films and shows, with the total count; the page is empty when there are none. */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["VideoDto"];
+						"application/json": components["schemas"]["ShelfPageOfShelfVideoDto"];
 					};
 				};
-				/** @description The identifier is not an IMDb title identifier. */
+				/** @description The username or a parameter is invalid. */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -1901,26 +1919,8 @@ export interface paths {
 						"application/json": components["schemas"]["ValidationProblemDetails"];
 					};
 				};
-				/** @description The caller is not signed in. */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description No film or show has that identifier. */
+				/** @description No profile has that username. */
 				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ProblemDetails"];
-					};
-				};
-				/** @description The video source could not be reached. */
-				502: {
 					headers: {
 						[name: string]: unknown;
 					};
