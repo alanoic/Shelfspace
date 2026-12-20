@@ -21,7 +21,7 @@ RUN dotnet ef migrations bundle \
 	--self-contained \
 	--output /out/efbundle
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 COPY --from=build --chmod=0755 /out/efbundle /app/efbundle
 ENTRYPOINT ["/bin/sh", "-c", "/app/efbundle -v --connection \"$ConnectionStrings__ShelfspaceDb\""]
