@@ -1,7 +1,7 @@
 # The web image: the Vite build served by YARP, which also proxies /api to the server.
 # Same image as the one `aspire publish` generates (PublishAsStaticWebsite). Build from the repository root:
 #   docker build -f deploy/web.Dockerfile .
-FROM node:22-slim AS build
+FROM node:25-slim AS build
 WORKDIR /app
 COPY src/Shelfspace.Web/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
