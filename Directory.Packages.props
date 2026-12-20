@@ -21,11 +21,11 @@
 		<PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />
 	</ItemGroup>
 	<ItemGroup Label="OpenTelemetry">
-		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.18.0" />
-		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.18.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.18.0" />
-		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.18.0" />
+		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
 	</ItemGroup>
 	<ItemGroup Label="Testing">
 		<PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
