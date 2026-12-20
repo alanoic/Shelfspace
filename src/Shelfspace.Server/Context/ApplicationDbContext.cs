@@ -10,14 +10,16 @@ using Shelfspace.Server.Options;
 
 namespace Shelfspace.Server.Context;
 
-public class ApplicationDbContext : IdentityDbContext<IdentityUser>
+/// <summary>
+/// Provides Entity Framework Core access to Shelfspace application and Identity data.
+/// </summary>
+/// <param name="options">The options used to configure the database context.</param>
+public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<IdentityUser>(options)
 {
 	/// <summary>
 	/// The schema of the app's own tables; Identity's tables stay in the default schema, Identity.
 	/// </summary>
 	public const string ApplicationSchema = "Application";
-
-	public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
 	/// <summary>
 	/// Gets the user profiles.
@@ -44,6 +46,7 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
 	/// </summary>
 	public DbSet<UserVideo> UserVideos => Set<UserVideo>();
 
+	/// <inheritdoc />
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
 	{
 		base.ConfigureConventions(configurationBuilder);
@@ -56,6 +59,7 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
 		configurationBuilder.Properties<LinkPlatform>().HaveConversion<string>().HaveMaxLength(20);
 	}
 
+	/// <inheritdoc />
 	protected override void OnModelCreating(ModelBuilder builder)
 	{
 		base.OnModelCreating(builder);

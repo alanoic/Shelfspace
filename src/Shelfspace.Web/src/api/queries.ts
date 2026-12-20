@@ -117,10 +117,11 @@ export function useProfile(username: string) {
 	});
 }
 
-/** Whether a username is free: true, false, or undefined while unknown. The user's own name counts as free. */
-export async function isUsernameFree(username: string): Promise<boolean> {
+/** Whether a username is free: true, false, or undefined while unknown. */
+
+export async function isUsernameFree(username: string): Promise<boolean | undefined> {
 	const { response } = await api.GET('/api/v1/Profiles/{username}', { params: { path: { username } } });
-	return response.status === 404;
+	return response.status === 404 ? true : response.status === 200 ? false : undefined;
 }
 
 export function useSaveProfile() {

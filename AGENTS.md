@@ -58,6 +58,7 @@ Directory.Packages.props  Central package versions
 - Enums in DTOs serialize as strings: put `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on the enum (see `VideoType`).
 - Errors are RFC 7807 problem details (`AddProblemDetails` + `UseExceptionHandler`).
 - OpenAPI is at `/openapi/v1.json` and Scalar at `/scalar`, in Development or when `ApiReference:Enabled=true`.
+- Health checks are at `/health` (all checks) and `/alive` (liveness only), in every environment; the AppHost probes `/health`.
 
 ## Auth
 
@@ -128,9 +129,6 @@ The Vite dev server proxies `/api` to the server; in Compose, YARP in the `web` 
 
 ## Known inconsistencies (not fixed; ask before changing)
 
-- `Extensions.cs` mixes the Aspire service-defaults template (whose comments still say "this project should be referenced", from a ServiceDefaults project that doesn't exist) with feature registration (`AddBooks`), all in namespace `Microsoft.Extensions.Hosting`.
-- Template leftovers: `app.UseFileServer()` in the server although the web app is served by its own container, and unused weather/counter styles in `Shelfspace.Web/src/App.css` plus `public/Aspire.png` and `public/github.svg`.
-- `/health` is mapped only in Development, while the AppHost declares `WithHttpHealthCheck("/health")`.
+- `Extensions.cs` mixes the Aspire service defaults (adapted from the template) with feature registration (`AddBooks`), all in namespace `Microsoft.Extensions.Hosting`.
 - `ApplicationDbContext` sets the default schema to `Identity`, so a new app table lands in `Identity` unless it is given the `Application` schema explicitly.
-- `Shelfspace.AppHost.csproj` repeats `TargetFramework`, `Nullable` and `ImplicitUsings` already set in `Directory.Build.props`.
 - `GoogleVolumesResponse`, `OpenLibrarySearchResponse` and friends (the upstream wire formats) sit in `DTOs/Books` next to the API's own DTOs and are public, as do the OMDb records in `DTOs/Videos`.

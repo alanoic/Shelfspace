@@ -27,7 +27,7 @@ export function UsernameInput({ value, onChange, onAvailability, error, ...props
 		}
 		let cancelled = false;
 		isUsernameFree(debounced)
-			.then((free) => !cancelled && setChecked({ name: debounced, free }))
+			.then((free) => !cancelled && free !== undefined && setChecked({ name: debounced, free }))
 			.catch(() => undefined);
 		return () => {
 			cancelled = true;

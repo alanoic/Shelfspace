@@ -143,6 +143,9 @@ public sealed class ShelfBooksService(
 	/// <summary>
 	/// Finds the catalogue row of a book by ISBN-13, then by its id at the current source, or adds a new one (unsaved).
 	/// </summary>
+	/// <remarks>
+	/// A book matched by ISBN keeps the source and id it was first added with, so its id may belong to a different source than the current Books:Source.
+	/// </remarks>
 	private async Task<Book> FindOrAddBookAsync(BookDto found, CancellationToken cancellationToken)
 	{
 		var isbn13 = Isbn.ToIsbn13(found.Isbn13, found.Isbn10);

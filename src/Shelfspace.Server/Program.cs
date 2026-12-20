@@ -56,6 +56,4 @@ auth.MapPost("/logout", async (SignInManager<IdentityUser> signInManager) =>
 	.WithDescription("Always answers 204, also when the caller was not signed in.");
 app.MapControllers();
 
-app.UseFileServer();
-
 app.Run();

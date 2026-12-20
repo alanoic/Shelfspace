@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Shelfspace.Server.DTOs.Account;
 using Shelfspace.Server.Services;
@@ -14,7 +15,7 @@ namespace Shelfspace.Server.Controllers;
 [Authorize]
 [Produces("application/json")]
 [Tags("Account")]
-public sealed class AccountController(IAccountService accountService) : ControllerBase
+public sealed class AccountController(IAccountService accountService, SignInManager<IdentityUser> signInManager) : ControllerBase
 {
 	/// <summary>
 	/// Deletes the signed-in user's account, with their profile, profile image and shelves.
@@ -41,6 +42,7 @@ public sealed class AccountController(IAccountService accountService) : Controll
 				ModelState.AddModelError(nameof(request.Password), "The password is wrong.");
 				return ValidationProblem(ModelState);
 			default:
+				await signInManager.SignOutAsync();
 				return NoContent();
 		}
 	}

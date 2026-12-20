@@ -12,11 +12,13 @@ public abstract record ShelfItemRequest : IValidatableObject
 	/// <summary>
 	/// Gets or initializes how far the user has got. Defaults to NotStarted.
 	/// </summary>
+	[EnumDataType(typeof(ProgressStatus))]
 	public ProgressStatus Status { get; init; }
 
 	/// <summary>
 	/// Gets or initializes whether the copy is physical or digital. Defaults to Physical.
 	/// </summary>
+	[EnumDataType(typeof(CopyFormat))]
 	public CopyFormat Format { get; init; }
 
 	/// <summary>

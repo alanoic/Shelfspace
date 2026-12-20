@@ -7,6 +7,9 @@ namespace Shelfspace.Server.DTOs.Shelves;
 /// </summary>
 public sealed record ShelfQuery
 {
+	/// <summary>
+	/// Maximum number of items allowed in a single page.
+	/// </summary>
 	public const int MaxPageSize = 100;
 
 	/// <summary>
